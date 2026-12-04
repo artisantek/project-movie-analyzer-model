@@ -1,0 +1,17 @@
+model:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+blueGreen:
+  enabled: true
+  activeSlot: blue
+  slots:
+    blue:
+      imageRepository: ""
+      imageTag: ""
+      replicas: 2
+    green:
+      imageRepository: ""
+      imageTag: ""
+      replicas: 0
