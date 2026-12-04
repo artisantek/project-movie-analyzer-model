@@ -1,0 +1,53 @@
+{{- if and .Values.blueGreen .Values.blueGreen.enabled }}
+---
+# Model Active Service (routes live traffic to activeSlot)
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.model.name }}
+  labels:
+    app: {{ .Values.model.name }}
+spec:
+  selector:
+    app: {{ .Values.model.name }}
+    slot: {{ .Values.blueGreen.activeSlot }}
+  ports:
+  - port: {{ .Values.model.service.port }}
+    targetPort: {{ .Values.model.service.targetPort }}
+  type: {{ .Values.model.service.type }}
+{{- range $slot := list "blue" "green" }}
+---
+# Model Slot Service ({{ $slot }})
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Values.model.name }}-{{ $slot }}
+  labels:
+    app: {{ $.Values.model.name }}
+    slot: {{ $slot }}
+spec:
+  selector:
+    app: {{ $.Values.model.name }}
+    slot: {{ $slot }}
+  ports:
+  - port: {{ $.Values.model.service.port }}
+    targetPort: {{ $.Values.model.service.targetPort }}
+  type: {{ $.Values.model.service.type }}
+{{- end }}
+{{- else }}
+---
+# Model Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.model.name }}
+  labels:
+    app: {{ .Values.model.name }}
+spec:
+  selector:
+    app: {{ .Values.model.name }}
+  ports:
+  - port: {{ .Values.model.service.port }}
+    targetPort: {{ .Values.model.service.targetPort }}
+  type: {{ .Values.model.service.type }}
+{{- end }}
